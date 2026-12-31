@@ -45,12 +45,12 @@ RUN set -eu; \
     rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY go.mod go.sum ./
-RUN --mount=type=cache,id=natslens-go-mod-1.27.3,target=/go/pkg/mod,sharing=shared go mod download
+RUN --mount=type=cache,id=natslens-go-mod-1.27.5,target=/go/pkg/mod,sharing=shared go mod download
 COPY . .
 COPY --from=web /src/internal/webui/dist/ internal/webui/dist/
 ARG VERSION=dev
-RUN --mount=type=cache,id=natslens-go-mod-1.27.3,target=/go/pkg/mod,sharing=shared \
-    --mount=type=cache,id=natslens-go-build-1.27.3-dc0963f3-${BUILDARCH}-${TARGETARCH}-cgo${CGO_CACHE_EPOCH},target=/root/.cache/go-build,sharing=locked \
+RUN --mount=type=cache,id=natslens-go-mod-1.27.5,target=/go/pkg/mod,sharing=shared \
+    --mount=type=cache,id=natslens-go-build-1.27.5-d5451473-${BUILDARCH}-${TARGETARCH}-cgo${CGO_CACHE_EPOCH},target=/root/.cache/go-build,sharing=locked \
     set -eu; \
     case "$TARGETARCH" in \
       amd64) triple=x86_64-linux-gnu ;; \
