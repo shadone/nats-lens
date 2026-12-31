@@ -29,6 +29,8 @@ export function AckDialog({ finding, handBack = false, onClose, onSaved }: { fin
         if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
         else document.getElementById("main")?.focus({ preventScroll: true });
       }}
+      // A click outside keeps the dialog open, as the native one did. jsdom gives
+      // Radix no pointer events to tell outside from inside, so no test covers it.
       onInteractOutside={e => e.preventDefault()}
     >
       {finding && <>
