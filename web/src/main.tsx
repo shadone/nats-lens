@@ -9,6 +9,10 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
 import "./styles/index.css";
+// After index.css, so the shadcn/ui components' utilities follow the page styles.
+// storage-contributors.css, which CapacityContributors.tsx imports, lands after
+// them in the bundle; it styles only its own classes, none a utility.
+import "./styles/shadcn.css";
 import { App } from "./App";
 import { ClockGate } from "./components/ClockGate";
 import { DemoStarting } from "./components/HostedDemo";

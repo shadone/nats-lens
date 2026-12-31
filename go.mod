@@ -2,7 +2,7 @@ module github.com/shadone/nats-lens
 
 go 1.27.1
 
-toolchain go1.27.3
+toolchain go1.27.5
 
 require (
 	connectrpc.com/connect v1.21.1

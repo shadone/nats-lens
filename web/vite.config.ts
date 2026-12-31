@@ -2,6 +2,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 // The dev server forwards /api to a running `natslens demo` or `natslens run`.
 // NATSLENS_API overrides the target, for example http://127.0.0.1:18431.
@@ -15,9 +16,14 @@ const wasm = process.env.VITE_NATSLENS_WASM === "1";
 export default defineConfig({
   // The path the UI is served under; the demo site sets /nats-lens/.
   base: process.env.NATSLENS_BASE ?? "/",
-  plugins: [react()],
+  // tailwindcss builds src/styles/shadcn.css, the shadcn/ui components' utilities.
+  plugins: [react(), tailwindcss()],
   resolve: {
-    alias: wasm ? [{ find: /^\.\/demoFetch$/, replacement: fileURLToPath(new URL("./src/api/wasmTransport.ts", import.meta.url)) }] : [],
+    alias: [
+      // @/ is src/, as in tsconfig.json; shadcn/ui's components.json uses it.
+      { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+      ...(wasm ? [{ find: /^\.\/demoFetch$/, replacement: fileURLToPath(new URL("./src/api/wasmTransport.ts", import.meta.url)) }] : []),
+    ],
   },
   build: {
     outDir: process.env.NATSLENS_WEB_OUT_DIR ?? "../internal/webui/dist",

@@ -14,8 +14,8 @@ export function AcknowledgementMark({ acknowledgement: a, now = serverNow() }: {
       a.quiet && (a.quietUntil === undefined || now < a.quietUntil) ? a.quietUntil !== undefined ? ` · quiet until ${isoMinute(a.quietUntil).slice(11)} UTC` : " · quiet until resolved" : " · alerts are no longer quiet"}
   </span>;
 }
-/** One action owner per finding tree. A successful save focuses the receipt
- * after the native dialog has restored its opener's focus. */
+/** One action owner per finding tree. A successful save focuses the receipt;
+ * AckDialog then leaves focus there instead of returning it to the opener. */
 type FindingAcknowledgementProps = { finding: Finding; phone?: boolean; renderHead?: (open: () => void) => ReactNode };
 export function FindingAcknowledgement(props: FindingAcknowledgementProps) {
   const system = useSystem();

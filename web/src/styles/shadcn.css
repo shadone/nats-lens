@@ -1,0 +1,100 @@
+/* Tailwind CSS for the shadcn/ui components in src/components/ui, themed from tokens.css.
+   Only Tailwind's theme and utilities are loaded, never Preflight or shadcn's base layer, so
+   the plain-CSS pages keep their look. Utilities are generated only from src/components/ui:
+   a utility named like a class a page uses would apply there too (sr-only does today, with
+   the same effect; hidden or table could later). A utility class written anywhere else
+   generates nothing of its own; it applies only while a file in components/ui uses it. The utilities are not in a cascade layer, so inside a shadcn component
+   they beat element rules such as base.css's h2 and app.css's button and input by
+   specificity. Which stock class names generate nothing: docs/design.md, UI. */
+@import "tailwindcss/theme.css" layer(theme);
+@tailwind utilities source(none);
+@source "../components/ui";
+
+/* dark: follows the app's theme switch (lib/theme.ts): data-theme="dark" on the root, or no
+   data-theme="light" while the system asks for dark, as tokens.css does. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) { @slot; }
+  }
+}
+
+/* shadcn's variables, each taken from a token. --border already exists in tokens.css with
+   the same meaning; --accent there is the brand colour, so shadcn's accent (the hover
+   background) maps straight to a token in @theme below instead of redefining it. Colours
+   switch with the theme because each names a token that tokens.css switches; a dark:
+   utility uses the variant above. */
+:root{
+  --background:var(--bg); --foreground:var(--text);
+  --card:var(--surface); --card-foreground:var(--text);
+  --popover:var(--surface); --popover-foreground:var(--text);
+  --primary:var(--strong-bg); --primary-foreground:var(--on-strong);
+  --secondary:var(--surface-2); --secondary-foreground:var(--text);
+  --muted:var(--surface-sunk); --muted-foreground:var(--text-muted);
+  --destructive:var(--sev-critical); --destructive-foreground:var(--on-critical);
+  --input:var(--border); --ring:var(--accent);
+  --overlay:var(--backdrop);
+  --radius:var(--r-lg);
+}
+
+/* The part of Preflight, and of shadcn's base layer, that stock components rely on, scoped to
+   shadcn's parts: every one carries data-slot, and no other element does. Their descendants
+   are left alone, because a screen's own markup inside a dialog (a form, its hints and
+   buttons) is styled by the page CSS. :where keeps these rules at zero specificity, so any
+   page rule or utility wins. */
+:where([data-slot]),:where([data-slot])::before,:where([data-slot])::after{box-sizing:border-box;margin:0;padding:0;border:0 solid var(--border)}
+:where(h1,h2,h3,h4,h5,h6):where([data-slot]){font-size:inherit;font-weight:inherit}
+:where(a[data-slot]){color:inherit;text-decoration:inherit}
+:where(ol,ul,menu):where([data-slot]){list-style:none}
+:where(img,svg,video,canvas):where([data-slot]){display:block;vertical-align:middle}
+:where(button,input,select,optgroup,textarea):where([data-slot]){font:inherit;letter-spacing:inherit;color:inherit;border-radius:0;background-color:transparent;opacity:1}
+:where(button[data-slot],[role="button"][data-slot]):where(:not(:disabled)){cursor:pointer}
+:where(textarea[data-slot]){resize:vertical}
+:where(input,textarea):where([data-slot])::placeholder{opacity:1;color:var(--text-faint)}
+
+@theme inline {
+  --color-*: initial;
+  --color-background:var(--background); --color-foreground:var(--foreground);
+  --color-card:var(--card); --color-card-foreground:var(--card-foreground);
+  --color-popover:var(--popover); --color-popover-foreground:var(--popover-foreground);
+  --color-primary:var(--primary); --color-primary-foreground:var(--primary-foreground);
+  --color-secondary:var(--secondary); --color-secondary-foreground:var(--secondary-foreground);
+  --color-muted:var(--muted); --color-muted-foreground:var(--muted-foreground);
+  /* Secondary text between foreground and muted (--text-2): sub-headings, descriptions. */
+  --color-subtle-foreground:var(--text-2);
+  --color-accent:var(--surface-2); --color-accent-foreground:var(--text);
+  --color-destructive:var(--destructive); --color-destructive-foreground:var(--destructive-foreground);
+  --color-border:var(--border); --color-input:var(--input); --color-ring:var(--ring);
+  --color-overlay:var(--overlay);
+
+  --font-sans:var(--sans); --font-mono:var(--mono);
+
+  /* The five token sizes, each with a line height: 1.45 as body text, 1.2 for headings. */
+  --text-*: initial;
+  --text-xs:var(--fs-xs); --text-xs--line-height:1.45;
+  --text-sm:var(--fs-sm); --text-sm--line-height:1.45;
+  --text-base:var(--fs-md); --text-base--line-height:1.45;
+  --text-lg:var(--fs-lg); --text-lg--line-height:1.2;
+  --text-xl:var(--fs-xl); --text-xl--line-height:1.2;
+
+  /* p-1 is --sp-1, p-6 is --sp-6: the 4px grid. */
+  --spacing:var(--sp-1);
+
+  /* rounded-lg is --radius, shadcn's base radius, which is --r-lg. */
+  --radius-*: initial;
+  --radius-xs:var(--r-xs); --radius-sm:var(--r-sm); --radius-md:var(--r-md); --radius-lg:var(--radius);
+
+  --shadow-*: initial;
+  --shadow-xs:0 1px 0 var(--shadow); --shadow-sm:0 1px 0 var(--shadow);
+  --shadow-md:0 8px 24px var(--shadow); --shadow-lg:0 8px 24px var(--shadow);
+  /* The tokens have no drop, inset or text shadow: these generate nothing. */
+  --drop-shadow-*: initial; --inset-shadow-*: initial; --text-shadow-*: initial;
+
+  /* sm: starts above the phone layout, md and lg at the other widths the pages switch at.
+     The pages write the phone layout as max-width:760px and the rest as min-width:761px
+     (sidebar.css, timeline.css), and usePhone() reads the same max-width; sm: keeps that
+     pair. A fractional width between 760 and 761px, possible only under browser zoom,
+     matches neither, here as on those pages. */
+  --breakpoint-*: initial;
+  --breakpoint-sm:761px; --breakpoint-md:1001px; --breakpoint-lg:1181px;
+}
