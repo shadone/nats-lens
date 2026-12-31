@@ -236,7 +236,7 @@ A compact **Copy as prompt** action in the top bar or beside a shared chart copi
 
 ### Modal scrolling
 
-Native modal dialogs lock the background page at its existing scroll position. Long dialog content scrolls within the viewport without scrolling the page underneath. Closing or unmounting the last open modal restores the page position and its prior inline scroll styles; closing a nested modal keeps its parent’s lock. Focus returns to the opener without scrolling it into a new position.
+Modal dialogs, the native ones and the acknowledgement dialog alike, lock the background page at its existing scroll position. Long dialog content scrolls within the viewport without scrolling the page underneath. Closing or unmounting the last open modal leaves the page where it was; a native modal also restores its prior inline scroll styles, and closing a nested native modal keeps its parent’s lock. Focus returns to the opener without scrolling it into a new position.
 
 ### Reopen captured Timeline membership
 

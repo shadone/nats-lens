@@ -5,6 +5,7 @@ import * as api from "../api/requests";
 import { renderApp } from "../test/render";
 import { ack, onCallFinding } from "../test/fixtures/oncall";
 import { AckDialog } from "./AckDialog";
+import { FindingAcknowledgement } from "./Acknowledgement";
 vi.mock("../api/requests", async (orig) => ({ ...(await orig<typeof import("../api/requests")>()), getLensInfo: vi.fn(), acknowledgeFinding: vi.fn(), endAcknowledgement: vi.fn() }));
 const m = vi.mocked(api);
 const info = { identityMode: "request" as const, version: "", cluster: "", collectIntervalMs: 30_000, retentionMs: 0, live: true, demo: true };
@@ -56,8 +57,9 @@ it("lets Escape close without saving and restores opener focus", async () => {
   const { useState } = await import("react");
   function Host() { const [open, setOpen] = useState(false); return <><button onClick={() => setOpen(true)}>open</button><AckDialog finding={open ? onCallFinding : undefined} onClose={() => setOpen(false)} onSaved={() => {}} /></>; }
   renderApp(<Host />); await userEvent.click(screen.getByText("open"));
-  fireEvent(screen.getByRole("dialog"), new Event("cancel", { bubbles: true, cancelable: true }));
-  expect(screen.queryByRole("dialog")).toBeNull(); expect(screen.getByText("open")).toHaveFocus(); expect(m.acknowledgeFinding).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull(); await waitFor(() => expect(screen.getByText("open")).toHaveFocus()); expect(m.acknowledgeFinding).not.toHaveBeenCalled();
 });
 it("keeps a pending write open through Escape and disables repeat submission", async () => {
   m.acknowledgeFinding.mockImplementation(() => new Promise(() => {})); localStorage.setItem("nats-lens-name", "alice");
@@ -65,7 +67,8 @@ it("keeps a pending write open through Escape and disables repeat submission", a
   await userEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
   expect(await screen.findByRole("button", { name: "Saving…" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
-  fireEvent(screen.getByRole("dialog"), new Event("cancel", { bubbles: true, cancelable: true })); expect(close).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Close" })).toBeDisabled();
+  await userEvent.keyboard("{Escape}"); expect(close).not.toHaveBeenCalled(); expect(screen.getByRole("dialog")).toBeInTheDocument();
 });
 it("uses the system captured on open even if the query changes before saving", async () => {
   const { useNavigate } = await import("react-router");
@@ -79,4 +82,28 @@ it("does not trust the legacy IAP browser flag in request mode", async () => {
   localStorage.setItem("nats-lens-iap", "1"); renderApp(<AckDialog finding={onCallFinding} onClose={() => {}} onSaved={() => {}} />);
   expect(await screen.findByLabelText("Your name")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Acknowledge" })); expect(screen.getByRole("alert")).toHaveTextContent("Enter your name");
+});
+it("focuses the acknowledgement section after a save, not the opener", async () => {
+  localStorage.setItem("nats-lens-name", "alice");
+  renderApp(<FindingAcknowledgement finding={onCallFinding} />, "/?system=example-prod");
+  await userEvent.click(screen.getByRole("button", { name: "Acknowledge…" }));
+  await userEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  // Radix returns focus on a timer after the dialog unmounts; let it run.
+  await new Promise(r => setTimeout(r, 50));
+  expect(screen.getByRole("region", { name: "Acknowledgement" })).toHaveFocus();
+});
+it("is named and described by the finding and returns focus to #main when the opener is gone", async () => {
+  const { useState } = await import("react");
+  function Host() {
+    const [open, setOpen] = useState(false); const [opener, setOpener] = useState(true);
+    return <><main id="main" tabIndex={-1}>{opener && <button onClick={() => setOpen(true)}>open</button>}</main>
+      <AckDialog finding={open ? onCallFinding : undefined} onClose={() => { setOpener(false); setOpen(false); }} onSaved={() => {}} /></>;
+  }
+  renderApp(<Host />); await userEvent.click(screen.getByText("open"));
+  const dialog = screen.getByRole("dialog");
+  expect(dialog).toHaveAccessibleName("Acknowledge finding");
+  expect(dialog).toHaveAccessibleDescription(`${onCallFinding.checkCode} ${onCallFinding.checkName}`);
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(document.getElementById("main")).toHaveFocus());
 });
