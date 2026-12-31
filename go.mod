@@ -13,7 +13,7 @@ require (
 	github.com/nats-io/nats.go v1.56.0
 	github.com/nats-io/nkeys v0.4.17
 	go.yaml.in/yaml/v3 v3.0.6
-	golang.org/x/crypto v0.59.0 // fix for GO-2026-5932, untagged; move to the first tagged release that has it
+	golang.org/x/crypto v0.59.0 // v0.59.0 or later: fix for GO-2026-5932
 	golang.org/x/sys v0.50.0
 	google.golang.org/protobuf v1.36.12
 	k8s.io/api v0.37.3
