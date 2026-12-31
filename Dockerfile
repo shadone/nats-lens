@@ -21,7 +21,7 @@ RUN mkdir -p ../internal/webui/dist && npm run build
 # go.mod names the same Go release, in its toolchain line or, without one,
 # its go line (scripts/verify.py go-version fails when they differ); bump
 # both, and the cache ids below.
-FROM --platform=$BUILDPLATFORM golang:1.27.3-bookworm@sha256:dc0963f32053e4bc451d24d87e3892d42d01021b61f093e98eb95c0352bb84b0 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS build
 ARG TARGETARCH
 ARG BUILDARCH
 # Bump when the native compiler/header setup changes without a base-image change.
@@ -45,12 +45,12 @@ RUN set -eu; \
     rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY go.mod go.sum ./
-RUN --mount=type=cache,id=natslens-go-mod-1.27.3,target=/go/pkg/mod,sharing=shared go mod download
+RUN --mount=type=cache,id=natslens-go-mod-1.27.5,target=/go/pkg/mod,sharing=shared go mod download
 COPY . .
 COPY --from=web /src/internal/webui/dist/ internal/webui/dist/
 ARG VERSION=dev
-RUN --mount=type=cache,id=natslens-go-mod-1.27.3,target=/go/pkg/mod,sharing=shared \
-    --mount=type=cache,id=natslens-go-build-1.27.3-dc0963f3-${BUILDARCH}-${TARGETARCH}-cgo${CGO_CACHE_EPOCH},target=/root/.cache/go-build,sharing=locked \
+RUN --mount=type=cache,id=natslens-go-mod-1.27.5,target=/go/pkg/mod,sharing=shared \
+    --mount=type=cache,id=natslens-go-build-1.27.5-d5451473-${BUILDARCH}-${TARGETARCH}-cgo${CGO_CACHE_EPOCH},target=/root/.cache/go-build,sharing=locked \
     set -eu; \
     case "$TARGETARCH" in \
       amd64) triple=x86_64-linux-gnu ;; \
