@@ -3,7 +3,7 @@
    the plain-CSS pages keep their look. Utilities are generated only from src/components/ui:
    a utility named like a class a page uses would apply there too (sr-only does today, with
    the same effect; hidden or table could later). A utility class written anywhere else
-   generates nothing. The utilities are not in a cascade layer, so inside a shadcn component
+   generates nothing of its own; it applies only while a file in components/ui uses it. The utilities are not in a cascade layer, so inside a shadcn component
    they beat element rules such as base.css's h2 and app.css's button and input by
    specificity. Which stock class names generate nothing: docs/design.md, UI. */
 @import "tailwindcss/theme.css" layer(theme);
