@@ -133,7 +133,7 @@ So the stop timeout must exceed `shutdown_grace + events.flush_interval + 2s` or
 
 ### Database
 
-nats-lens pins `duckdb-go v2.20000.0`, embedding DuckDB `v2.0.0`. The dependency choice is proposed, not yet confirmed. The engine includes the [upstream shutdown checkpoint fix](https://github.com/duckdb/duckdb/pull/25771) for index entries buffered during WAL replay.
+nats-lens pins `duckdb-go v2.20001.0`, embedding DuckDB `v2.0.1`. The dependency choice is proposed, not yet confirmed. The engine includes the [upstream shutdown checkpoint fix](https://github.com/duckdb/duckdb/pull/25771) for index entries buffered during WAL replay.
 
 A subprocess regression checkpoints 1,750 synthetic rows, appends 298, and replays the WAL in another process. That process closes without an explicit checkpoint. A third process commits a DELETE; a fourth reopens, verifies an empty full scan, and checks duplicate rejection. This sequence fails at COMMIT with DuckDB 1.5.6 and passes with 2.0.0, using both the default format and an explicit legacy storage format. It establishes prevention for this sequence. It does not establish a historical cause or protection against all corruption.
 

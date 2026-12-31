@@ -31,9 +31,9 @@ TZ=Pacific/Honolulu NATSLENS_COMPAT_MATRIX=1 go test -count=1 -timeout 40m ./int
 | Component | Version | Source |
 | --- | --- | --- |
 | Go | `go 1.27.1`, built with `toolchain go1.27.5` | `go.mod`; the Dockerfile's `golang:1.27.5-bookworm` |
-| DuckDB driver | `github.com/duckdb/duckdb-go/v2 v2.20000.0` | `go.mod` |
-| Driver bindings | `github.com/duckdb/duckdb-go-bindings v0.20000.0`, `go.duckdb.org/libduckdb/<os>-<arch> v0.20000.0` | `go.mod` |
-| DuckDB engine | `v2.0.0`, source `d54cbbe3df` | `SELECT library_version, source_id FROM pragma_version()` |
+| DuckDB driver | `github.com/duckdb/duckdb-go/v2 v2.20001.0` | `go.mod` |
+| Driver bindings | `github.com/duckdb/duckdb-go-bindings v0.20001.0`, `go.duckdb.org/libduckdb/<os>-<arch> v0.20001.0` | `go.mod` |
+| DuckDB engine | `v2.0.1`, source `8d78114e90` | `SELECT library_version, source_id FROM pragma_version()` |
 | Storage format | the engine's default for new files (2.0) | [design.md](../design.md) |
 | Schema | migrations `0001` to `0042` | `internal/store/migrations/` |
 
