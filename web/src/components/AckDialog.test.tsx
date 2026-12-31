@@ -56,8 +56,9 @@ it("lets Escape close without saving and restores opener focus", async () => {
   const { useState } = await import("react");
   function Host() { const [open, setOpen] = useState(false); return <><button onClick={() => setOpen(true)}>open</button><AckDialog finding={open ? onCallFinding : undefined} onClose={() => setOpen(false)} onSaved={() => {}} /></>; }
   renderApp(<Host />); await userEvent.click(screen.getByText("open"));
-  fireEvent(screen.getByRole("dialog"), new Event("cancel", { bubbles: true, cancelable: true }));
-  expect(screen.queryByRole("dialog")).toBeNull(); expect(screen.getByText("open")).toHaveFocus(); expect(m.acknowledgeFinding).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull(); await waitFor(() => expect(screen.getByText("open")).toHaveFocus()); expect(m.acknowledgeFinding).not.toHaveBeenCalled();
 });
 it("keeps a pending write open through Escape and disables repeat submission", async () => {
   m.acknowledgeFinding.mockImplementation(() => new Promise(() => {})); localStorage.setItem("nats-lens-name", "alice");
@@ -65,7 +66,8 @@ it("keeps a pending write open through Escape and disables repeat submission", a
   await userEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
   expect(await screen.findByRole("button", { name: "Saving…" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
-  fireEvent(screen.getByRole("dialog"), new Event("cancel", { bubbles: true, cancelable: true })); expect(close).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Close" })).toBeDisabled();
+  await userEvent.keyboard("{Escape}"); expect(close).not.toHaveBeenCalled(); expect(screen.getByRole("dialog")).toBeInTheDocument();
 });
 it("uses the system captured on open even if the query changes before saving", async () => {
   const { useNavigate } = await import("react-router");

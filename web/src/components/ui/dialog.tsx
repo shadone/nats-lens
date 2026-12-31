@@ -1,9 +1,11 @@
 // shadcn/ui's dialog (new-york-v4, read with `npx shadcn@4.24.1 view dialog`),
 // changed to look like the NATS Lens dialog it replaces:
-// - no open and close animation, as the native dialog had none;
+// - no open and close animation, as the native dialog had none, and centred
+//   with margin:auto as it was, not a translate that can blur text;
 // - the content is a token card: --surface, --border, radius lg, the card
 //   shadow, padding sp-5 by sp-6, at most 520px wide and 32px short of the
-//   viewport in both directions, scrolling inside when taller;
+//   viewport in both directions, scrolling inside when taller, and 24px
+//   between the header and the body, as the native dialog had;
 // - the close button comes first in the content, so it takes the focus on
 //   open as the native dialog's did, and does not open a phone's keyboard on
 //   a text field; closeDisabled disables it while a request is pending;
@@ -53,7 +55,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-[min(520px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto overscroll-contain rounded-lg border bg-card px-6 py-5 text-card-foreground shadow-sm outline-none",
+          "fixed inset-0 z-50 m-auto grid h-fit w-[min(520px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] gap-6 overflow-y-auto overscroll-contain rounded-lg border bg-card px-6 py-5 text-card-foreground shadow-sm outline-none",
           className,
         )}
         {...props}

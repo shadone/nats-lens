@@ -1,4 +1,9 @@
-// Uses the same verified-IAP/request-name rule and native modal as mutes.
+// The first dialog on shadcn/ui's Dialog (Radix); the others still use the
+// native <dialog> in Dialog.tsx. Uses the same verified-IAP/request-name rule
+// as mutes. Like the native dialog it focuses the close button on open, does
+// not close on a click outside, ignores Escape and the close button while a
+// request is pending, and returns focus to the opener, or to #main when the
+// opener is gone; after a save the caller moves focus instead.
 import { useId, useRef, useState, type FormEvent } from "react";
 import { identityNeed, rememberedName, rememberName, type IdentityNeed } from "../api/identity";
 import type { Acknowledgement, Finding } from "../api/model";
@@ -6,13 +11,34 @@ import { useLensInfo, useSaveAcknowledgement } from "../api/queries";
 import { ACK_QUIET, validateAck, type AckForm, type AckErrors } from "../lib/muteForm";
 import { useSystem } from "../lib/useSystem";
 import { errorText } from "./common";
-import { Dialog } from "./Dialog";
 import { Field, useBusy } from "./MuteDialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 export function AckDialog({ finding, handBack = false, onClose, onSaved }: { finding?: Finding; handBack?: boolean; onClose: () => void; onSaved: (a: Acknowledgement) => void }) {
   const need = identityNeed(useLensInfo().data);
   const [busy, setBusy] = useState(false);
-  return <Dialog open={!!finding} title={handBack ? "Hand back acknowledgement" : finding?.acknowledgement ? "Update acknowledgement" : "Acknowledge finding"} onClose={onClose} busy={busy}>
-    {finding && <Body key={`${finding.id}:${handBack}`} finding={finding} need={need} handBack={handBack} onClose={onClose} onSaved={onSaved} onBusy={setBusy} />}
+  const opener = useRef<HTMLElement | null>(null);
+  const saved = useRef(false);
+  const title = handBack ? "Hand back acknowledgement" : finding?.acknowledgement ? "Update acknowledgement" : "Acknowledge finding";
+  return <Dialog open={!!finding} onOpenChange={open => { if (!open && !busy) onClose(); }}>
+    <DialogContent
+      closeDisabled={busy}
+      onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement | null; saved.current = false; }}
+      onCloseAutoFocus={e => {
+        e.preventDefault();
+        if (saved.current) return;
+        if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+        else document.getElementById("main")?.focus({ preventScroll: true });
+      }}
+      onInteractOutside={e => e.preventDefault()}
+    >
+      {finding && <>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription><span className="code">{finding.checkCode}</span> {finding.checkName}</DialogDescription>
+        </DialogHeader>
+        <Body key={`${finding.id}:${handBack}`} finding={finding} need={need} handBack={handBack} onClose={onClose} onSaved={a => { saved.current = true; onSaved(a); }} onBusy={setBusy} />
+      </>}
+    </DialogContent>
   </Dialog>;
 }
 function Body({ finding, need, handBack, onClose, onSaved, onBusy }: { finding: Finding; need: IdentityNeed; handBack: boolean; onClose: () => void; onSaved: (a: Acknowledgement) => void; onBusy: (b: boolean) => void }) {
@@ -36,7 +62,6 @@ function Body({ finding, need, handBack, onClose, onSaved, onBusy }: { finding: 
   };
   const desc = (k: keyof AckErrors) => errors[k] ? `${ids}-${k}-err` : undefined;
   return <form ref={ref} onSubmit={submit} noValidate>
-    <p className="dlg-sub"><span className="code">{finding.checkCode}</span> {finding.checkName}</p>
     {handBack ? <p className="dlg-sub">The finding stays visible. Alerts can resume when you hand it back.</p> : <>
       <Field id={`${ids}-note`} label="Note (optional)" error={errors.note} hint="Up to 500 characters, shown to the team.">
         <textarea id={`${ids}-note`} value={form.note} onChange={set("note")} rows={3} aria-invalid={!!errors.note} aria-describedby={desc("note") ?? `${ids}-note-hint`} disabled={save.isPending} />
