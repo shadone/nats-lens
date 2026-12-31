@@ -3,6 +3,7 @@ package runner
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"log/slog"
 	"strings"
 	"testing"
@@ -50,6 +51,17 @@ func TestEpochWriteOutOfSpillIsReported(t *testing.T) {
 	}
 	if !full {
 		t.Fatal("the spill bound never refused the filler")
+	}
+	// A refused insert leaves the memory it never got. DuckDB 2.0.1 with
+	// two to four threads keeps enough of it free for a small epoch write,
+	// so top the filler up with ever smaller inserts until even ten rows
+	// are refused.
+	for _, rows := range []int{10000, 1000, 100, 10} {
+		for range 1000 {
+			if _, err := conn.ExecContext(ctx, fmt.Sprintf(`INSERT INTO filler SELECT i, md5(i::VARCHAR) || md5((i + 1)::VARCHAR) FROM range(%d) t(i)`, rows)); err != nil {
+				break
+			}
+		}
 	}
 	logs.Reset()
 	_, err = r.Once(ctx)
