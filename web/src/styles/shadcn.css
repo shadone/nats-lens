@@ -1,0 +1,65 @@
+/* Tailwind CSS for the shadcn/ui components in src/components/ui, themed from tokens.css.
+   Only Tailwind's theme and utilities are loaded, never Preflight or a base layer, so the
+   plain-CSS pages keep their look. Utilities are generated only from src/components/ui:
+   a utility named like a class an existing page uses (sr-only, hidden, table) would
+   otherwise apply there too. The utilities are not in a cascade layer, so inside a shadcn
+   component they beat element rules such as base.css's h2 and app.css's button and input
+   by specificity. See docs/design.md, UI. */
+@import "tailwindcss/theme.css" layer(theme);
+@tailwind utilities source(none);
+@source "../components/ui";
+
+/* shadcn's variables, each taken from a token. --border already exists in tokens.css with
+   the same meaning; --accent there is the brand colour, so shadcn's accent (the hover
+   background) maps straight to a token in @theme below instead of redefining it. The
+   dark theme follows, since every value refers to a token that tokens.css switches. */
+:root{
+  --background:var(--bg); --foreground:var(--text);
+  --card:var(--surface); --card-foreground:var(--text);
+  --popover:var(--surface); --popover-foreground:var(--text);
+  --primary:var(--strong-bg); --primary-foreground:var(--on-strong);
+  --secondary:var(--surface-2); --secondary-foreground:var(--text);
+  --muted:var(--surface-sunk); --muted-foreground:var(--text-muted);
+  --destructive:var(--sev-critical); --destructive-foreground:var(--on-critical);
+  --input:var(--border); --ring:var(--accent);
+  --overlay:var(--backdrop);
+  --radius:var(--r-lg);
+}
+
+/* Without Preflight a border has no colour of its own: give shadcn's parts, which all
+   carry data-slot, the token border. :where keeps it at zero specificity. */
+:where([data-slot]){border-color:var(--border)}
+
+@theme inline {
+  --color-*: initial;
+  --color-background:var(--background); --color-foreground:var(--foreground);
+  --color-card:var(--card); --color-card-foreground:var(--card-foreground);
+  --color-popover:var(--popover); --color-popover-foreground:var(--popover-foreground);
+  --color-primary:var(--primary); --color-primary-foreground:var(--primary-foreground);
+  --color-secondary:var(--secondary); --color-secondary-foreground:var(--secondary-foreground);
+  --color-muted:var(--muted); --color-muted-foreground:var(--muted-foreground);
+  --color-accent:var(--surface-2); --color-accent-foreground:var(--text);
+  --color-destructive:var(--destructive); --color-destructive-foreground:var(--destructive-foreground);
+  --color-border:var(--border); --color-input:var(--input); --color-ring:var(--ring);
+  --color-overlay:var(--overlay);
+
+  --font-sans:var(--sans); --font-mono:var(--mono);
+
+  --text-*: initial;
+  --text-xs:var(--fs-xs); --text-sm:var(--fs-sm); --text-base:var(--fs-md);
+  --text-lg:var(--fs-lg); --text-xl:var(--fs-xl);
+
+  /* p-1 is --sp-1, p-6 is --sp-6: the 4px grid. */
+  --spacing:var(--sp-1);
+
+  --radius-*: initial;
+  --radius-xs:var(--r-xs); --radius-sm:var(--r-sm); --radius-md:var(--r-md); --radius-lg:var(--r-lg);
+
+  --shadow-*: initial;
+  --shadow-xs:0 1px 0 var(--shadow); --shadow-sm:0 1px 0 var(--shadow);
+  --shadow-md:0 8px 24px var(--shadow); --shadow-lg:0 8px 24px var(--shadow);
+
+  /* sm: starts above the phone layout (max-width:760px); md and lg at the other widths the pages switch at. */
+  --breakpoint-*: initial;
+  --breakpoint-sm:761px; --breakpoint-md:1001px; --breakpoint-lg:1181px;
+}
