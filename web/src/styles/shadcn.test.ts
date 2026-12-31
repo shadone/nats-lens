@@ -33,9 +33,31 @@ function outsideWhere(selector: string): string {
   return out.replace(/::[a-z-]+/g, "").replace(/,/g, "").trim();
 }
 
+/** Every style rule's selector, at any depth and indentation (inside @media too); at-rules are skipped. */
+function selectors(css: string): string[] {
+  // Comments become spaces, so offsets in both strings agree; braces inside quotes are masked.
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, (c) => " ".repeat(c.length));
+  const text = clean.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, (q) => "_".repeat(q.length));
+  const out: string[] = [];
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "{") {
+      const prelude = clean.slice(start, i).trim();
+      if (prelude && !prelude.startsWith("@")) out.push(prelude);
+      start = i + 1;
+    } else if (c === "}" || c === ";") start = i + 1;
+  }
+  return out;
+}
+
 describe("shadcn.css", () => {
+  it("finds rules indented or nested in @media", () => {
+    expect(selectors("@media (x) {\n  [data-slot] button { margin: 4px }\n}\n  [data-slot]{color:red}\na{b:c}")).toEqual(["[data-slot] button", "[data-slot]", "a"]);
+  });
+
   it("keeps the data-slot reset at zero specificity, so a utility or page rule always wins", () => {
-    const resets = [...read("./shadcn.css").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/^([^@{}\s][^{}]*)\{/gm)].map(m => m[1].trim()).filter(sel => sel.includes("data-slot"));
+    const resets = selectors(read("./shadcn.css")).filter(sel => sel.includes("data-slot"));
     expect(resets.length).toBeGreaterThan(5);
     for (const sel of resets) expect(outsideWhere(sel), sel).toBe("");
   });
