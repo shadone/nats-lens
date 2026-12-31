@@ -56,7 +56,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed inset-0 z-50 m-auto grid h-fit w-[min(520px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] gap-6 overflow-y-auto overscroll-contain rounded-lg border bg-card px-6 py-5 text-card-foreground shadow-sm outline-none",
+          "fixed inset-0 z-50 m-auto grid h-fit w-[min(520px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] gap-6 overflow-y-auto overscroll-contain rounded-lg border bg-card px-6 py-5 text-card-foreground wrap-break-word shadow-sm outline-none",
           className,
         )}
         {...props}
@@ -90,7 +90,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
 }
 
 function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description data-slot="dialog-description" className={cn("m-0 text-base text-[var(--text-2)]", className)} {...props} />;
+  return <DialogPrimitive.Description data-slot="dialog-description" className={cn("m-0 text-base text-subtle-foreground", className)} {...props} />;
 }
 
 export {
