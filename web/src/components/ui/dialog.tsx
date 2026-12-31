@@ -1,7 +1,7 @@
 // shadcn/ui's dialog (new-york-v4, read with `npx shadcn@4.24.1 view dialog`),
 // changed to look like the NATS Lens dialog it replaces:
 // - no open and close animation, as the native dialog had none, and centred
-//   with margin:auto as it was, not a translate that can blur text;
+//   with margin:auto as it was, not a translate that can soften text;
 // - the content is a token card: --surface, --border, radius lg, the card
 //   shadow, padding sp-5 by sp-6, at most 520px wide and 32px short of the
 //   viewport in both directions, scrolling inside when taller, and 24px
@@ -11,13 +11,14 @@
 //   a text field; closeDisabled disables it while a request is pending;
 // - the title is weight 500 and size lg, as headings are in tokens.css;
 // - DialogFooter has no showCloseButton, which needs shadcn's button.
-// The registry item imported cn from "cn" and listed "cn" as an npm
-// dependency, so it was written by hand, not with `shadcn add`.
+// cn is shadcn's own package (`cn` on npm), which the registry items import.
+// `shadcn add dialog` would overwrite these changes, so update this file by
+// hand from `view`.
 import * as React from "react";
 import { XIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
-import { cn } from "@/lib/cn";
+import { cn } from "cn";
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
