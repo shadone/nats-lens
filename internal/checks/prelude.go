@@ -70,8 +70,8 @@ CREATE OR REPLACE TEMP MACRO unit_text(x, one, many) AS
 CREATE OR REPLACE TEMP MACRO span_text(iv) AS CASE
     WHEN round(epoch(iv) / 60) < 1 THEN 'less than a minute'
     WHEN round(epoch(iv) / 60) < 60 THEN unit_text(round(epoch(iv) / 60), 'minute', 'minutes')
-    WHEN round(epoch(iv) / 3600, 1) < 24 THEN unit_text(round(epoch(iv) / 3600, 1), 'hour', 'hours')
-    ELSE unit_text(round(epoch(iv) / 86400, 1), 'day', 'days')
+    WHEN round(epoch(iv) / 360) / 10 < 24 THEN unit_text(round(epoch(iv) / 360) / 10, 'hour', 'hours')
+    ELSE unit_text(round(epoch(iv) / 8640) / 10, 'day', 'days')
 END;
 CREATE OR REPLACE TEMP MACRO expiry_text(t, now) AS CASE
     WHEN t IS NULL THEN NULL
