@@ -22,7 +22,24 @@ async function rules(candidate: string): Promise<string> {
   return css === empty ? "" : css;
 }
 
+/** A selector with every :where(...) taken out, nested parentheses included, and its pseudo-element. */
+function outsideWhere(selector: string): string {
+  let out = "", depth = 0;
+  for (let i = 0; i < selector.length; i++) {
+    if (depth === 0 && selector.startsWith(":where(", i)) { depth = 1; i += 6; continue; }
+    if (depth > 0) { if (selector[i] === "(") depth++; else if (selector[i] === ")") depth--; continue; }
+    out += selector[i];
+  }
+  return out.replace(/::[a-z-]+/g, "").replace(/,/g, "").trim();
+}
+
 describe("shadcn.css", () => {
+  it("keeps the data-slot reset at zero specificity, so a utility or page rule always wins", () => {
+    const resets = [...read("./shadcn.css").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/^([^@{}\s][^{}]*)\{/gm)].map(m => m[1].trim()).filter(sel => sel.includes("data-slot"));
+    expect(resets.length).toBeGreaterThan(5);
+    for (const sel of resets) expect(outsideWhere(sel), sel).toBe("");
+  });
+
   it("applies dark: under the app's dark theme and under a dark system without a light choice", async () => {
     const css = await rules("dark:bg-card");
     expect(css).toContain('[data-theme="dark"]');

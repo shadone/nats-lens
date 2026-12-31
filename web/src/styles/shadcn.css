@@ -43,14 +43,14 @@
    buttons) is styled by the page CSS. :where keeps these rules at zero specificity, so any
    page rule or utility wins. */
 :where([data-slot]),:where([data-slot])::before,:where([data-slot])::after{box-sizing:border-box;margin:0;padding:0;border:0 solid var(--border)}
-:where(h1,h2,h3,h4,h5,h6)[data-slot]{font-size:inherit;font-weight:inherit}
+:where(h1,h2,h3,h4,h5,h6):where([data-slot]){font-size:inherit;font-weight:inherit}
 :where(a[data-slot]){color:inherit;text-decoration:inherit}
-:where(ol,ul,menu)[data-slot]{list-style:none}
-:where(img,svg,video,canvas)[data-slot]{display:block;vertical-align:middle}
-:where(button,input,select,optgroup,textarea)[data-slot]{font:inherit;letter-spacing:inherit;color:inherit;border-radius:0;background-color:transparent;opacity:1}
-:where(button[data-slot],[role="button"][data-slot]):not(:disabled){cursor:pointer}
+:where(ol,ul,menu):where([data-slot]){list-style:none}
+:where(img,svg,video,canvas):where([data-slot]){display:block;vertical-align:middle}
+:where(button,input,select,optgroup,textarea):where([data-slot]){font:inherit;letter-spacing:inherit;color:inherit;border-radius:0;background-color:transparent;opacity:1}
+:where(button[data-slot],[role="button"][data-slot]):where(:not(:disabled)){cursor:pointer}
 :where(textarea[data-slot]){resize:vertical}
-:where(input,textarea)[data-slot]::placeholder{opacity:1;color:var(--text-faint)}
+:where(input,textarea):where([data-slot])::placeholder{opacity:1;color:var(--text-faint)}
 
 @theme inline {
   --color-*: initial;
