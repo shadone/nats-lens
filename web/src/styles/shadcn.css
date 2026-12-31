@@ -87,6 +87,8 @@
   --shadow-*: initial;
   --shadow-xs:0 1px 0 var(--shadow); --shadow-sm:0 1px 0 var(--shadow);
   --shadow-md:0 8px 24px var(--shadow); --shadow-lg:0 8px 24px var(--shadow);
+  /* The tokens have no drop, inset or text shadow: these generate nothing. */
+  --drop-shadow-*: initial; --inset-shadow-*: initial; --text-shadow-*: initial;
 
   /* sm: starts above the phone layout, md and lg at the other widths the pages switch at.
      The pages write the phone layout as max-width:760px and the rest as min-width:761px

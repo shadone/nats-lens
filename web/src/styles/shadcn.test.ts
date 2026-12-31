@@ -77,6 +77,6 @@ describe("shadcn.css", () => {
   });
 
   it("generates nothing for stock names the tokens have no step for", async () => {
-    for (const name of ["text-2xl", "text-white", "bg-black/50", "rounded-xl", "shadow-xl", "xl:flex", "animate-in"]) expect(await rules(name), name).toBe("");
+    for (const name of ["text-2xl", "text-white", "bg-black/50", "rounded-xl", "shadow-xl", "xl:flex", "animate-in", "drop-shadow-md", "inset-shadow-sm", "text-shadow-md"]) expect(await rules(name), name).toBe("");
   });
 });
